@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Confessions</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+        .container { max-width: 700px; margin: auto; }
+        h1 { color: #e94560; margin-bottom: 20px; font-size: 2em; text-align: center; }
+        .post-new-btn {
+            display: inline-block;
+            background: #e94560;
+            color: #fff;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .post-new-btn:hover { background: #c73a50; }
+        .post-card {
+            background: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.2s;
+        }
+        .post-card:hover { box-shadow: 0 0 10px rgba(233,69,96,0.3); }
+        .post-topic {
+            display: inline-block;
+            background: #0f3460;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            color: #e94560;
+            margin-bottom: 5px;
+        }
+        .post-author { font-size: 0.9em; color: #a0a0a0; margin-bottom: 5px; }
+        .post-content { margin: 10px 0; line-height: 1.4; }
+        .post-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85em;
+            color: #b0b0b0;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .post-meta a { color: #e94560; text-decoration: none; }
+        .post-meta a:hover { text-decoration: underline; }
+        .reaction-form { display: inline; }
+        .reaction-btn {
+            background: none;
+            border: 1px solid #0f3460;
+            color: #b0b0b0;
+            padding: 2px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+        .reaction-btn:hover { background: #0f3460; color: #e94560; }
+        .flash { background: #e94560; color: #fff; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+        hr { border: 0; border-top: 1px solid #0f3460; margin: 15px 0; }
+        .footer { text-align: center; margin-top: 30px; color: #666; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Mental Health Confessions</h1>
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash">
+            {% for m in messages %}
+            {{ m }}<br>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        <a href="{{ url_for('new_post') }}" class="post-new-btn">+ New Post</a>
+        {% if posts %}
+            {% for post in posts %}
+            <div class="post-card">
+                <div class="post-topic">{{ post.topic }}</div>
+                <div class="post-author">{{ post.author }} · {{ post.created_at.strftime('%b %d %H:%M') }}</div>
+                <div class="post-content">{{ post.content }}</div>
+                <div class="post-meta">
+                    <form action="{{ url_for('react', post_id=post.id, reaction_type='like') }}" method="post" class="reaction-form">
+                        <button class="reaction-btn">👍 Like ({{ reactions[post.id]['likes'] }})</button>
+                    </form>
+                    <form action="{{ url_for('react', post_id=post.id, reaction_type='heart') }}" method="post" class="reaction-form">
+                        <button class="reaction-btn">❤️ Heart ({{ reactions[post.id]['hearts'] }})</button>
+                    </form>
+                    <a href="{{ url_for('post_detail', post_id=post.id) }}">💬 {{ comments[post.id]|length }} Comments</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No posts yet. Be the first!</p>
+        {% endif %}
+        <div class="footer">Anonymous · You are not alone</div>
+    </div>
+</body>
+</html>
+<!-- works -->
