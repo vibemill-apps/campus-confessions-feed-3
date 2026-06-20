@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Detail</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+        .container { max-width: 700px; margin: auto; }
+        h1 { color: #e94560; margin-bottom: 20px; }
+        .post-card {
+            background: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .post-topic {
+            display: inline-block;
+            background: #0f3460;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            color: #e94560;
+            margin-bottom: 5px;
+        }
+        .post-author { font-size: 0.9em; color: #a0a0a0; margin-bottom: 5px; }
+        .post-content { margin: 10px 0; line-height: 1.4; }
+        .post-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85em;
+            color: #b0b0b0;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .reaction-form { display: inline; }
+        .reaction-btn {
+            background: none;
+            border: 1px solid #0f3460;
+            color: #b0b0b0;
+            padding: 2px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+        .reaction-btn:hover { background: #0f3460; color: #e94560; }
+        hr { border: 0; border-top: 1px solid #0f3460; margin: 15px 0; }
+        .comment-card {
+            background: #1a1a2e;
+            border-left: 3px solid #0f3460;
+            padding: 10px;
+            margin: 5px 0 10px 10px;
+        }
+        .comment-author { font-size: 0.8em; color: #888; }
+        .comment-content { margin: 5px 0; }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #16213e;
+            color: #e0e0e0;
+            border: 1px solid #0f3460;
+            border-radius: 5px;
+        }
+        button {
+            background: #e94560;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover { background: #c73a50; }
+        .back-link { color: #e94560; text-decoration: none; display: block; margin-top: 15px; }
+        .flash { background: #e94560; color: #fff; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Post Detail</h1>
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash">
+            {% for m in messages %}
+            {{ m }}<br>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        <div class="post-card">
+            <div class="post-topic">{{ post.topic }}</div>
+            <div class="post-author">{{ post.author }} · {{ post.created_at.strftime('%b %d %H:%M') }}</div>
+            <div class="post-content">{{ post.content }}</div>
+            <div class="post-meta">
+                <form action="{{ url_for('react', post_id=post.id, reaction_type='like') }}" method="post" class="reaction-form">
+                    <button class="reaction-btn">👍 Like ({{ reactions['likes'] }})</button>
+                </form>
+                <form action="{{ url_for('react', post_id=post.id, reaction_type='heart') }}" method="post" class="reaction-form">
+                    <button class="reaction-btn">❤️ Heart ({{ reactions['hearts'] }})</button>
+                </form>
+            </div>
+        </div>
+        <h2>💬 Comments ({{ comments|length }})</h2>
+        <form action="{{ url_for('add_comment', post_id=post.id) }}" method="post">
+            <textarea name="content" placeholder="Write a supportive comment..." required></textarea>
+            <button type="submit">Add Comment</button>
+        </form>
+        {% if comments %}
+            {% for comment in comments %}
+            <div class="comment-card">
+                <div class="comment-author">{{ comment.author }} · {{ comment.created_at.strftime('%b %d %H:%M') }}</div>
+                <div class="comment-content">{{ comment.content }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No comments yet. Be the first to respond.</p>
+        {% endif %}
+        <a href="{{ url_for('feed') }}" class="back-link">← Back to feed</a>
+    </div>
+</body>
+</html>
+<!-- good enough -->
